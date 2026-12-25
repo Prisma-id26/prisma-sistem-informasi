@@ -393,6 +393,41 @@ class DailyReportController extends Controller
         return response()->json(['status' => 'success']);
     }
 
+    public function downloadAttachmentsZip($id, $tipe)
+    {
+        $report = DailyReport::findOrFail($id);
+        $attachments = $report->attachments()->where('tipe', $tipe)->get();
+
+        $tmpPath = tempnam(sys_get_temp_dir(), 'lampiran_');
+        $zip = new \ZipArchive();
+        if ($zip->open($tmpPath, \ZipArchive::OVERWRITE) !== true) {
+            return response()->json(['status' => 'error', 'message' => 'Gagal membuat file ZIP.'], 500);
+        }
+
+        $jumlah = 0;
+        foreach ($attachments as $attachment) {
+            $path = str_replace('storage/', '', $attachment->path_file);
+            if (!Storage::disk('public')->exists($path)) {
+                continue;
+            }
+
+            // ID di depan nama mencegah file bernama sama saling menimpa
+            $namaFile = $attachment->id . '_' . basename($attachment->nama_file);
+            $zip->addFile(Storage::disk('public')->path($path), $namaFile);
+            $jumlah++;
+        }
+        $zip->close();
+
+        if ($jumlah === 0) {
+            @unlink($tmpPath);
+            return response()->json(['status' => 'error', 'message' => 'File tidak ditemukan di server.'], 404);
+        }
+
+        return response()
+            ->download($tmpPath, ucfirst($tipe) . '_Laporan_' . $report->id . '.zip')
+            ->deleteFileAfterSend(true);
+    }
+
     public function destroyAttachment($id)
     {
         try {

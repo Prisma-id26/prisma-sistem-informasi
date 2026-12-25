@@ -84,6 +84,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/daily-reports/{id}/export/pdf', [DailyReportController::class, 'exportPdf']);
     Route::get('/daily-reports/{id}/export/excel', [DailyReportController::class, 'exportExcel']);
     Route::post('/daily-reports/{id}/attachments', [DailyReportController::class, 'uploadAttachment']);
+    Route::get('/daily-reports/{id}/attachments/zip/{tipe}', [DailyReportController::class, 'downloadAttachmentsZip'])->whereIn('tipe', ['foto', 'dokumen']);
     Route::delete('/daily-report-attachments/{id}', [DailyReportController::class, 'destroyAttachment']);
     Route::put('/daily-reports/{id}/verify', [DailyReportController::class, 'verifyReport']);
     Route::put('/daily-reports/{id}/reject', [DailyReportController::class, 'rejectReport']);

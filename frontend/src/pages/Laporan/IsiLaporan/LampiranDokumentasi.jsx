@@ -1,5 +1,35 @@
-import React from 'react';
-import { Image as ImageIcon, UploadCloud, ExternalLink, Trash2, Paperclip, FileText, Download } from 'lucide-react';
+import React, { useState } from 'react';
+import api from '../../../api';
+import { Image as ImageIcon, UploadCloud, ExternalLink, Trash2, Paperclip, FileText, Download, Loader2 } from 'lucide-react';
+
+function TombolZip({ reportId, tipe, jumlah }) {
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const handleDownload = async () => {
+    setIsDownloading(true);
+    try {
+      const response = await api.get(`/daily-reports/${reportId}/attachments/zip/${tipe}`, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(response.data);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${tipe}_laporan_${reportId}.zip`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      alert('Gagal mengunduh file ZIP.');
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
+  return (
+    <button type="button" onClick={handleDownload} disabled={isDownloading || jumlah === 0} className="flex items-center gap-1.5 px-2.5 py-1 bg-white dark:bg-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-200 text-[10px] font-bold rounded-lg border border-slate-200 dark:border-slate-600 transition-all shadow-sm whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed">
+      {isDownloading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />} Download ZIP
+    </button>
+  );
+}
 
 export function FotoCard({ isEditMode, reportData, handleUploadFile, handleDeleteFile, getDocUrl }) {
   const fotoDokumentasi = (reportData.attachments || []).filter(a => a.tipe === 'foto');
@@ -10,6 +40,7 @@ export function FotoCard({ isEditMode, reportData, handleUploadFile, handleDelet
         <h3 className="text-xs font-bold text-amber-600 dark:text-amber-500 uppercase tracking-wider flex items-center gap-2">
           <ImageIcon className="w-4 h-4" /> Dokumentasi (Foto)
         </h3>
+        {!isEditMode && <TombolZip reportId={reportData.id} tipe="foto" jumlah={fotoDokumentasi.length} />}
         {isEditMode && (
           <>
             <input type="file" id="fotoUploadAdd" className="hidden" multiple accept="image/*" onChange={(e) => handleUploadFile(e, 'foto')} />
@@ -80,6 +111,7 @@ export function DokumenCard({ isEditMode, reportData, handleUploadFile, handleDe
         <h3 className="text-xs font-bold text-emerald-600 dark:text-emerald-500 uppercase tracking-wider flex items-center gap-2">
           <Paperclip className="w-4 h-4" /> Dokumen Lampiran
         </h3>
+        {!isEditMode && <TombolZip reportId={reportData.id} tipe="dokumen" jumlah={lampiranFiles.length} />}
         {isEditMode && (
           <>
             <input type="file" id="docUploadAdd" className="hidden" multiple accept=".pdf,.doc,.docx,.xls,.xlsx" onChange={(e) => handleUploadFile(e, 'dokumen')} />
