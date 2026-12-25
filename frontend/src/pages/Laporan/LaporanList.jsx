@@ -4,7 +4,7 @@ import api from '../../api';
 import { 
   Search, Eye, Plus, FileSpreadsheet, Calendar, MapPin, 
   UserCheck, ListTodo, Users, 
-  Wrench, X, Loader2, AlertTriangle, CheckCircle2, Clock, Filter, Edit3, Trash2, FileBox, Sparkles, ChevronLeft, ChevronRight, ArrowUpDown
+  Wrench, X, Loader2, AlertTriangle, CheckCircle2, Clock, Filter, Edit3, Trash2, FileBox, Sparkles, ChevronLeft, ChevronRight, ArrowUpDown, Download
 } from 'lucide-react';
 
 let cachedLaporan = null;
@@ -62,6 +62,7 @@ export default function LaporanList() {
     startDate: '', 
     endDate: '',
     tahun: 'Semua', 
+    proyek: 'Semua',
     urutan: 'Terbaru' 
   });
   
@@ -206,6 +207,38 @@ export default function LaporanList() {
     setIsEditMode(false);
   };
 
+  const [pdfProgress, setPdfProgress] = useState('');
+
+  const handleDownloadSemuaPdf = async () => {
+    const ids = sortedLaporan.map(l => l.id);
+    const ukuran = 50; // batas per file ZIP, sama dengan validasi di backend
+    const totalBagian = Math.ceil(ids.length / ukuran);
+    if (!window.confirm(`Download ${ids.length} laporan sebagai PDF (${totalBagian} file ZIP)?`)) return;
+
+    try {
+      for (let i = 0; i < totalBagian; i++) {
+        setPdfProgress(`${i + 1}/${totalBagian}`);
+        const response = await api.post(
+          '/daily-reports/export/zip',
+          { ids: ids.slice(i * ukuran, (i + 1) * ukuran) },
+          { responseType: 'blob' }
+        );
+        const url = window.URL.createObjectURL(response.data);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = totalBagian > 1 ? `Laporan_Harian_bagian_${i + 1}.zip` : 'Laporan_Harian.zip';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.URL.revokeObjectURL(url);
+      }
+    } catch (error) {
+      alert('Gagal mengunduh PDF laporan. Coba persempit filternya.');
+    } finally {
+      setPdfProgress('');
+    }
+  };
+
   const hitungTotal = (arrayData) => {
     return arrayData.reduce((total, item) => total + (Number(item.jumlah) || 0), 0);
   };
@@ -216,7 +249,7 @@ export default function LaporanList() {
       setFilters(prev => ({ ...prev, startDate: '', endDate: '' }));
     } else if (key === 'Semua') {
       // Tombol Reset Semua
-      setFilters({ status: 'Semua', startDate: '', endDate: '', tahun: 'Semua', urutan: 'Terbaru' });
+      setFilters({ status: 'Semua', startDate: '', endDate: '', tahun: 'Semua', proyek: 'Semua', urutan: 'Terbaru' });
     } else {
       setFilters(prev => ({ ...prev, [key]: key === 'urutan' ? 'Terbaru' : 'Semua' }));
     }
@@ -224,6 +257,11 @@ export default function LaporanList() {
 
   // Kumpulkan tahun yang tersedia dari daftar laporan (untuk dropdown filter)
   const availableYears = [...new Set(laporanList.map(l => l.tahun))].sort((a, b) => b - a);
+
+  // Daftar proyek diambil dari laporan yang ada, dibedakan per ID proyek
+  const availableProjects = [...new Map(
+    laporanList.map(l => [String(l.originalData?.project_id), l.namaProyek])
+  )].sort((a, b) => a[1].localeCompare(b[1]));
 
   const filteredLaporan = laporanList.filter(l => {
     const query = searchQuery.toLowerCase();
@@ -238,13 +276,15 @@ export default function LaporanList() {
     
     const matchTahun = filters.tahun === 'Semua' || l.tahun === filters.tahun;
 
+    const matchProyek = filters.proyek === 'Semua' || String(l.originalData?.project_id) === filters.proyek;
+
     let matchTanggal = true;
     if (l.tanggalPengawasan) {
       if (filters.startDate && l.tanggalPengawasan < filters.startDate) matchTanggal = false;
       if (filters.endDate && l.tanggalPengawasan > filters.endDate) matchTanggal = false;
     }
     
-    return matchSearch && matchStatus && matchTahun && matchTanggal;
+    return matchSearch && matchStatus && matchTahun && matchProyek && matchTanggal;
   });
 
   const visibleLaporan = filteredLaporan.filter(l => !stagedDeletions.includes(l.id));
@@ -338,7 +378,7 @@ export default function LaporanList() {
               disabled={isLoading && laporanList.length === 0}
               onClick={() => setShowFilter(!showFilter)} 
               className={`flex items-center gap-2 p-2.5 md:px-3.5 md:py-2 rounded-xl text-xs font-bold border transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed ${
-                showFilter || filters.status !== 'Semua' || filters.tahun !== 'Semua' || filters.urutan !== 'Terbaru' || filters.startDate || filters.endDate 
+                showFilter || filters.status !== 'Semua' || filters.tahun !== 'Semua' || filters.proyek !== 'Semua' || filters.urutan !== 'Terbaru' || filters.startDate || filters.endDate 
                   ? 'bg-purple-50 dark:bg-purple-500/10 border-purple-300 dark:border-purple-500/30 text-purple-600 dark:text-purple-400' 
                   : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-purple-500/10 hover:text-purple-600 dark:hover:text-purple-400 hover:border-purple-200 dark:hover:border-purple-500/30'
               }`}
@@ -376,6 +416,18 @@ export default function LaporanList() {
                         {availableYears.map(year => <option key={year} value={year}>{year}</option>)}
                       </select>
                     </div>
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2 block">Pilih Proyek</label>
+                    <select
+                      value={filters.proyek}
+                      onChange={(e) => handleFilterChange('proyek', e.target.value)}
+                      className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-2 text-[11px] font-bold text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-amber-500 outline-none"
+                    >
+                      <option value="Semua">Semua Proyek</option>
+                      {availableProjects.map(([id, nama]) => <option key={id} value={id}>{nama}</option>)}
+                    </select>
                   </div>
 
                   <div>
@@ -427,6 +479,16 @@ export default function LaporanList() {
             )}
           </div>
 
+          <button
+            type="button"
+            onClick={handleDownloadSemuaPdf}
+            disabled={pdfProgress !== '' || isEditMode || sortedLaporan.length === 0}
+            className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 md:py-2 bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl transition-all shadow-sm whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {pdfProgress ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4 text-emerald-500" />}
+            {pdfProgress ? `Membuat PDF ${pdfProgress}` : 'Download PDF'}
+          </button>
+
           {canCreateData && (
             <div className="flex items-center gap-2 w-full sm:w-auto mt-2 sm:mt-0">
               {isEditMode ? (
@@ -462,7 +524,7 @@ export default function LaporanList() {
       </div>
 
       {/* FILTER ACTIVE BADGES */}
-      {(filters.status !== 'Semua' || filters.tahun !== 'Semua' || filters.urutan !== 'Terbaru' || filters.startDate || filters.endDate) && (
+      {(filters.status !== 'Semua' || filters.tahun !== 'Semua' || filters.proyek !== 'Semua' || filters.urutan !== 'Terbaru' || filters.startDate || filters.endDate) && (
         <div className="flex flex-wrap gap-2 animate-fade-in -mt-2">
           {filters.urutan !== 'Terbaru' && (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold rounded-lg border border-slate-200 dark:border-slate-700">
@@ -474,6 +536,12 @@ export default function LaporanList() {
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold rounded-lg border border-indigo-200 dark:border-indigo-500/20">
               Tahun: {filters.tahun}
               <button onClick={() => clearFilter('tahun')} className="hover:bg-indigo-200 dark:hover:bg-indigo-500/30 p-0.5 rounded-full transition-colors"><X className="w-3 h-3"/></button>
+            </span>
+          )}
+          {filters.proyek !== 'Semua' && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold rounded-lg border border-emerald-200 dark:border-emerald-500/20">
+              Proyek: {availableProjects.find(([id]) => id === filters.proyek)?.[1]}
+              <button onClick={() => clearFilter('proyek')} className="hover:bg-emerald-200 dark:hover:bg-emerald-500/30 p-0.5 rounded-full transition-colors"><X className="w-3 h-3"/></button>
             </span>
           )}
           {filters.status !== 'Semua' && (
