@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import api from '../../api'; 
 import { 
   Search, Eye, Plus, FileSpreadsheet, Calendar, MapPin, 
@@ -106,8 +106,6 @@ export default function LaporanList() {
     try {
       localStorage.setItem(`viewed_reports_${userKey}`, JSON.stringify(updated));
     } catch {}
-
-    navigate(`/laporan/${laporan.id}`, { state: { laporan: laporan.originalData } });
   };
 
   const fetchLaporan = async (silent = false) => {
@@ -588,12 +586,15 @@ export default function LaporanList() {
                           <Trash2 className="w-4 h-4 text-rose-500 hover:text-white" /> Hapus
                         </button>
                       ) : (
-                        <button 
+                        <Link 
+                          to={`/laporan/${laporan.id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
                           onClick={(e) => { e.stopPropagation(); handleOpenReportData(laporan); }} 
                           className="px-3.5 py-2.5 w-full justify-center bg-white dark:bg-slate-700/80 hover:bg-amber-50 dark:hover:bg-amber-500/20 text-slate-700 dark:text-slate-200 hover:text-amber-600 dark:hover:text-amber-400 text-xs font-bold rounded-xl transition-all inline-flex items-center gap-1.5 shadow-sm border border-slate-200 dark:border-slate-600"
                         >
                           <Eye className="w-4 h-4 text-amber-500" /> Buka Data Laporan
-                        </button>
+                        </Link>
                       )}
                     </div>
                   </div>
@@ -721,12 +722,15 @@ export default function LaporanList() {
                                   <Trash2 className="w-3.5 h-3.5 text-rose-500 group-hover:text-white" /> Hapus
                                 </button>
                               ) : (
-                                <button 
+                                <Link 
+                                  to={`/laporan/${laporan.id}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
                                   onClick={(e) => { e.stopPropagation(); handleOpenReportData(laporan); }} 
                                   className="px-3.5 py-2 w-full justify-center bg-white dark:bg-slate-700/80 hover:bg-amber-50 dark:hover:bg-amber-500/20 text-slate-700 dark:text-slate-200 hover:text-amber-600 dark:hover:text-amber-400 text-[11px] font-bold rounded-xl transition-all inline-flex items-center gap-1.5 shadow-sm border border-slate-200 dark:border-slate-600 animate-fade-in"
                                 >
                                   <Eye className="w-3.5 h-3.5 text-amber-500" /> Buka Data
-                                </button>
+                                </Link>
                               )}
                             </div>
                           </td>
