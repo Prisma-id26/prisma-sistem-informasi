@@ -109,8 +109,7 @@ class DailyReportController extends Controller
             });
             return response()->json(['status' => 'success', 'data' => $reports]);
         } catch (Exception $e) {
-            report($e);
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan di server. Coba lagi.'], 500);
+            return response()->json(['status' => 'error', 'message' => 'System Crash: ' . $e->getMessage()], 500);
         }
     }
 
@@ -134,8 +133,8 @@ class DailyReportController extends Controller
                 'minggu_ke' => 'required',
                 'pengawas' => 'required|string',
                 'lokasi' => 'required|string',
-                'foto.*' => 'image|max:5120|extensions:jpg,jpeg,png,gif,webp',
-                'lampiran.*' => 'file|mimes:pdf,xls,xlsx,doc,docx,zip,rar|extensions:pdf,xls,xlsx,doc,docx,zip,rar|max:20480'
+                'foto.*' => 'image|max:5120',
+                'lampiran.*' => 'file|mimes:pdf,xls,xlsx,doc,docx,zip,rar|max:20480'
             ]);
 
             $report = DailyReport::create([
@@ -229,13 +228,9 @@ class DailyReportController extends Controller
 
             return response()->json(['status' => 'success', 'message' => 'Laporan Harian Berhasil Disimpan!']);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            DB::rollBack();
-            throw $e;
         } catch (Exception $e) {
             DB::rollBack();
-            report($e);
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan di server. Coba lagi.'], 500);
+            return response()->json(['status' => 'error', 'message' => 'System Crash: ' . $e->getMessage()], 500);
         }
     }
 
@@ -329,8 +324,7 @@ class DailyReportController extends Controller
             return response()->json(['status' => 'success', 'message' => 'Laporan berhasil diperbarui dan status kembali Pending.']);
         } catch (Exception $e) {
             DB::rollBack();
-            report($e);
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan di server. Coba lagi.'], 500);
+            return response()->json(['status' => 'error', 'message' => 'Gagal mengupdate laporan: ' . $e->getMessage()], 500);
         }
     }
 
@@ -373,19 +367,13 @@ class DailyReportController extends Controller
             return response()->json(['status' => 'success', 'message' => 'Data realisasi berhasil diperbarui']);
         } catch (Exception $e) {
             DB::rollBack();
-            report($e);
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan di server. Coba lagi.'], 500);
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
         }
     }
 
     public function uploadAttachment(Request $request, $id)
     {
         $report = DailyReport::findOrFail($id);
-
-        $request->validate([
-            'foto.*' => 'image|max:5120|extensions:jpg,jpeg,png,gif,webp',
-            'lampiran.*' => 'file|mimes:pdf,xls,xlsx,doc,docx,zip,rar|extensions:pdf,xls,xlsx,doc,docx,zip,rar|max:20480',
-        ]);
 
         if ($request->hasFile('foto')) {
             foreach ($request->file('foto') as $file) {
@@ -479,8 +467,7 @@ class DailyReportController extends Controller
             return response()->json(['status' => 'success', 'message' => 'Laporan berhasil dihapus secara permanen']);
         } catch (Exception $e) {
             DB::rollBack();
-            report($e);
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan di server. Coba lagi.'], 500);
+            return response()->json(['status' => 'error', 'message' => 'Gagal menghapus laporan: ' . $e->getMessage()], 500);
         }
     }
 
@@ -495,8 +482,7 @@ class DailyReportController extends Controller
 
             return response()->json(['status' => 'success', 'message' => 'Laporan Lapangan berhasil disetujui & diverifikasi!']);
         } catch (Exception $e) {
-            report($e);
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan di server. Coba lagi.'], 500);
+            return response()->json(['status' => 'error', 'message' => 'Gagal verifikasi laporan: ' . $e->getMessage()], 500);
         }
     }
 
@@ -511,8 +497,7 @@ class DailyReportController extends Controller
 
             return response()->json(['status' => 'success', 'message' => 'Laporan Lapangan dikembalikan (Ditolak)!']);
         } catch (Exception $e) {
-            report($e);
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan di server. Coba lagi.'], 500);
+            return response()->json(['status' => 'error', 'message' => 'Gagal menolak laporan: ' . $e->getMessage()], 500);
         }
     }
 
@@ -561,10 +546,9 @@ class DailyReportController extends Controller
             return $pdf->download($fileName);
         } catch (Throwable $e) {
             \Log::error("Gagal export PDF Laporan: " . $e->getMessage());
-            report($e);
             return response()->json([
                 'status' => 'error',
-                'message' => 'Terjadi kesalahan di server. Coba lagi.'
+                'message' => 'Gagal export PDF: ' . $e->getMessage()
             ], 500);
         }
     }
@@ -578,10 +562,9 @@ class DailyReportController extends Controller
             return Excel::download(new DailyReportExport($report), $fileName);
         } catch (Throwable $e) {
             \Log::error("Gagal export Excel Laporan: " . $e->getMessage() . " di " . $e->getFile() . ":" . $e->getLine());
-            report($e);
             return response()->json([
                 'status' => 'error',
-                'message' => 'Terjadi kesalahan di server. Coba lagi.'
+                'message' => 'Gagal export Excel: ' . $e->getMessage() . ' di baris ' . $e->getLine()
             ], 500);
         }
     }
