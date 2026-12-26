@@ -16,11 +16,7 @@ const defaultPeralatanList = [
 ];
 
 // FUNGSI HELPER UNTUK FORMAT TANGGAL (Contoh: 01 Jan 2026)
-const formatTanggalIndo = (dateObj) => {
-  if (isNaN(dateObj.getTime())) return '';
-  const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
-  return `${dateObj.getDate().toString().padStart(2, '0')} ${bulan[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
-};
+import { getRentangMinggu } from '../../utils/jadwalMinggu';
 
 export default function AddLaporan() {
   const navigate = useNavigate();
@@ -105,32 +101,8 @@ export default function AddLaporan() {
   const unscheduledRabOptions = rabOptions.filter(opt => !scheduledItemsMap.has(opt.id));
 
   // --- LOGIKA HITUNG RENTANG TANGGAL MINGGUAN OTOMATIS ---
-  const selectedProjectObj = projects.find(p => p.id.toString() === selectedProjectId.toString());
 
-  const getWeekDateRange = (weekNum) => {
-    // 1. Cek jika API punya tanggal eksplisit dari database (fallback)
-    const sched = scheduleData?.schedules?.find(s => parseInt(s.minggu_ke) === weekNum);
-    if (sched && (sched.tanggal_awal || sched.tanggal_mulai)) {
-       const start = new Date(sched.tanggal_awal || sched.tanggal_mulai);
-       const end = new Date(sched.tanggal_akhir || sched.tanggal_selesai);
-       return `(${formatTanggalIndo(start)} - ${formatTanggalIndo(end)})`;
-    }
-
-    // 2. Jika tidak ada di DB, hitung otomatis dari "tanggal_mulai" proyek master
-    if (!selectedProjectObj || !selectedProjectObj.tanggal_mulai) return '';
-    
-    const startDate = new Date(selectedProjectObj.tanggal_mulai);
-    
-    // Hitung tanggal mulai minggu (Hari ke: (Minggu - 1) * 7)
-    const weekStart = new Date(startDate);
-    weekStart.setDate(startDate.getDate() + ((weekNum - 1) * 7));
-    
-    // Hitung tanggal akhir minggu (+ 6 hari)
-    const weekEnd = new Date(weekStart);
-    weekEnd.setDate(weekStart.getDate() + 6);
-    
-    return `(${formatTanggalIndo(weekStart)} - ${formatTanggalIndo(weekEnd)})`;
-  };
+  const getWeekDateRange = (weekNum) => getRentangMinggu(scheduleData?.schedules, weekNum);
 
   const handleInputChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
