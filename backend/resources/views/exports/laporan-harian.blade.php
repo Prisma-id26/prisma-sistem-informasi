@@ -197,7 +197,7 @@
         </tr>
         <tr class="text-center font-bold">
             <td colspan="4">_________________________</td>
-            <td colspan="4">_________________________</td>
+            <td colspan="4">{{ $report->pengawas ?: '_________________________' }}</td>
             <td colspan="4">_________________________</td>
         </tr>
     </table>
