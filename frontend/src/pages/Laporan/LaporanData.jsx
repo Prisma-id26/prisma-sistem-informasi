@@ -574,6 +574,7 @@ export default function LaporanData() {
         editForm={editForm} 
         setEditForm={setEditForm} 
         availableWeeks={availableWeeks} 
+        schedules={scheduleData?.schedules} 
       />
 
       <CuacaLapangan isEditMode={isEditMode} reportData={reportData} editForm={editForm} setEditForm={setEditForm} />
