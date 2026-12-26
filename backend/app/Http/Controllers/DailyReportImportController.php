@@ -7,8 +7,13 @@ use App\Models\Project;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 use Throwable;
 
 // Membaca file Excel hasil ekspor laporan harian. Uraian pekerjaan sengaja dilewati.
@@ -104,6 +109,111 @@ class DailyReportImportController extends Controller
         return response()->json(['status' => 'success', 'data' => ['id' => $report->id]]);
     }
 
+    // Template kosong yang judul kolomnya sama dengan yang dibaca saat import
+    public function template($projectId)
+    {
+        $project = Project::findOrFail($projectId);
+        $book = new Spreadsheet();
+        $sheet = $book->getActiveSheet();
+        $sheet->setTitle('Laporan Harian');
+
+        $gabung = function (string $range, ?string $teks = null) use ($sheet) {
+            $sheet->mergeCells($range);
+            if ($teks !== null) {
+                $sheet->setCellValueExplicit(explode(':', $range)[0], $teks, DataType::TYPE_STRING);
+            }
+        };
+        $judul = function (string $range) use ($sheet) {
+            $sheet->getStyle($range)->getFont()->setBold(true);
+            $sheet->getStyle($range)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFD9D9D9');
+        };
+
+        $gabung('A1:L1', 'TEMPLATE LAPORAN HARIAN');
+        $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14);
+
+        $info = [
+            2 => ['KEGIATAN', $project->kategori, 'Tanggal'],
+            3 => ['PEKERJAAN', $project->nama_proyek, 'Minggu Ke-'],
+            4 => ['KONTRAKTOR', $project->kontraktor, 'Kode Kontrak'],
+            5 => ['KONSULTAN', $project->konsultan, 'Lokasi Proyek'],
+        ];
+        foreach ($info as $r => [$kiri, $isi, $kanan]) {
+            $gabung("A{$r}:B{$r}", $kiri);
+            $gabung("C{$r}:H{$r}", (string) $isi);
+            $gabung("I{$r}:J{$r}", $kanan);
+            $gabung("K{$r}:L{$r}");
+        }
+        $sheet->setCellValueExplicit('K4', (string) $project->kode_kontrak, DataType::TYPE_STRING);
+        $sheet->getStyle('K2')->getNumberFormat()->setFormatCode('dd/mm/yyyy');
+
+        $r = 6;
+        $gabung("A{$r}:L{$r}", 'B. PEMAKAIAN PERALATAN KERJA');
+        $judul("A{$r}:L" . ($r + 1));
+        $r++;
+        $sheet->setCellValue("A{$r}", 'NO');
+        $gabung("B{$r}:J{$r}", 'JENIS / NAMA ALAT MESIN');
+        $gabung("K{$r}:L{$r}", 'JUMLAH UNIT');
+        for ($i = 1; $i <= 10; $i++) {
+            $r++;
+            $sheet->setCellValue("A{$r}", $i);
+            $gabung("B{$r}:J{$r}");
+            $gabung("K{$r}:L{$r}");
+        }
+
+        $r++;
+        $gabung("A{$r}:F{$r}", 'C. PERSONIL / MANPOWER');
+        $gabung("G{$r}:L{$r}", 'D. KONDISI CUACA HARIAN');
+        $judul("A{$r}:L" . ($r + 1));
+        $r++;
+        $sheet->setCellValue("A{$r}", 'NO');
+        $gabung("B{$r}:D{$r}", 'POSISI / JABATAN / PERAN');
+        $gabung("E{$r}:F{$r}", 'JUMLAH ORANG');
+        $gabung("G{$r}:L{$r}", 'CATATAN CUACA / KENDALA ALAM');
+        $gabung('G' . ($r + 1) . ':L' . ($r + 10));
+        for ($i = 1; $i <= 10; $i++) {
+            $r++;
+            $sheet->setCellValue("A{$r}", $i);
+            $gabung("B{$r}:D{$r}");
+            $gabung("E{$r}:F{$r}");
+        }
+
+        $r++;
+        $gabung("A{$r}:L{$r}", 'E. CATATAN TAMBAHAN / INSTRUKSI PENGAWAS');
+        $judul("A{$r}:L{$r}");
+        $r++;
+        $gabung("A{$r}:L{$r}");
+        $sheet->getRowDimension($r)->setRowHeight(60);
+
+        $r++;
+        $gabung("A{$r}:D{$r}", 'PELAKSANA LAPANGAN (KONTRAKTOR)');
+        $gabung("E{$r}:H{$r}", 'PENGAWAS LAPANGAN (KONSULTAN)');
+        $gabung("I{$r}:L{$r}", 'PENGAWAS LAPANGAN (DINAS)');
+        $r++;
+        $sheet->getRowDimension($r)->setRowHeight(50);
+        $r++; // baris nama: isi nama pengawas konsultan di kolom E
+        $gabung("A{$r}:D{$r}");
+        $gabung("E{$r}:H{$r}");
+        $gabung("I{$r}:L{$r}");
+
+        $sheet->getStyle("A2:L{$r}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
+        $sheet->getStyle("A1:L{$r}")->getAlignment()->setWrapText(true)->setVertical(Alignment::VERTICAL_TOP);
+        foreach (range('A', 'L') as $kolom) {
+            $sheet->getColumnDimension($kolom)->setWidth($kolom === 'A' ? 5 : 14);
+        }
+
+        // Petunjuk sengaja di kolom A supaya tidak terbaca sebagai data
+        $sheet->setCellValue('A' . ($r + 2), 'Petunjuk: tanggal ditulis hari/bulan/tahun. Cuaca contoh: Cerah (08:00-12:00) | Hujan (13:00-15:00).');
+        $sheet->setCellValue('A' . ($r + 3), 'Nama pengawas diisi di bawah kolom PENGAWAS LAPANGAN (KONSULTAN). Jangan mengubah judul bagian.');
+
+        $nama = 'Template_Laporan_' . preg_replace('/[^A-Za-z0-9\-]/', '_', $project->nama_proyek) . '.xlsx';
+
+        return response()->streamDownload(
+            fn () => IOFactory::createWriter($book, 'Xlsx')->save('php://output'),
+            $nama,
+            ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']
+        );
+    }
+
     private function gagal(string $pesan)
     {
         return response()->json(['status' => 'error', 'message' => $pesan], 422);
@@ -183,6 +293,12 @@ class DailyReportImportController extends Controller
         try {
             if (is_numeric($teks)) {
                 return Date::excelToDateTimeObject($teks)->format('Y-m-d');
+            }
+
+            if (preg_match('#^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4})$#', $teks, $m)) {
+                return checkdate((int) $m[2], (int) $m[1], (int) $m[3])
+                    ? sprintf('%04d-%02d-%02d', $m[3], $m[2], $m[1])
+                    : null;
             }
 
             $inggris = str_ireplace(

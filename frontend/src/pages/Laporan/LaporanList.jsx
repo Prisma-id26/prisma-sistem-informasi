@@ -241,7 +241,39 @@ export default function LaporanList() {
 
   const [importProgress, setImportProgress] = useState('');
 
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [templateProjects, setTemplateProjects] = useState([]);
+  const [templateProjectId, setTemplateProjectId] = useState('');
+  const [isDownloadingTemplate, setIsDownloadingTemplate] = useState(false);
+
+  const openImportModal = () => {
+    setShowImportModal(true);
+    api.get('/projects-active-report')
+      .then(res => setTemplateProjects(res.data?.data || []))
+      .catch(() => window.alert('Gagal memuat daftar proyek.'));
+  };
+
+  const handleDownloadTemplate = async () => {
+    setIsDownloadingTemplate(true);
+    try {
+      const response = await api.get(`/daily-reports/template/${templateProjectId}`, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(response.data);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'Template_Laporan_Harian.xlsx';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      window.alert('Gagal mengunduh template.');
+    } finally {
+      setIsDownloadingTemplate(false);
+    }
+  };
+
   const handleImportExcel = async (e) => {
+    setShowImportModal(false);
     const files = Array.from(e.target.files);
     e.target.value = ''; // agar file yang sama bisa dipilih lagi
     if (files.length === 0) return;
@@ -521,11 +553,15 @@ export default function LaporanList() {
           </button>
 
           {canCreateData && (
-            <label className={`flex items-center justify-center gap-1.5 px-3.5 py-2.5 md:py-2 bg-white dark:bg-slate-800 hover:bg-sky-50 dark:hover:bg-sky-500/10 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl transition-all shadow-sm whitespace-nowrap ${importProgress || isEditMode ? 'opacity-50 pointer-events-none' : 'cursor-pointer'}`}>
+            <button
+              type="button"
+              onClick={openImportModal}
+              disabled={importProgress !== '' || isEditMode}
+              className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 md:py-2 bg-white dark:bg-slate-800 hover:bg-sky-50 dark:hover:bg-sky-500/10 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl transition-all shadow-sm whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               {importProgress ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4 text-sky-500" />}
               {importProgress ? `Mengimpor ${importProgress}` : 'Import Excel'}
-              <input type="file" accept=".xlsx" multiple className="hidden" onChange={handleImportExcel} disabled={importProgress !== '' || isEditMode} />
-            </label>
+            </button>
           )}
 
           {canCreateData && (
@@ -931,6 +967,36 @@ export default function LaporanList() {
               <button onClick={executeDraftDelete} className="flex-1 py-2.5 bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-xl shadow-md flex items-center justify-center gap-2 text-xs transition-colors">
                 Tandai Hapus
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showImportModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm" onClick={() => setShowImportModal(false)}>
+          <div className="w-full max-w-md bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-slate-800 dark:text-white">Import Laporan Excel</h3>
+              <button type="button" onClick={() => setShowImportModal(false)} aria-label="Tutup" className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><X className="w-4 h-4" /></button>
+            </div>
+
+            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+              <p className="text-xs font-bold text-slate-700 dark:text-slate-200">1. Download Template</p>
+              <select value={templateProjectId} onChange={(e) => setTemplateProjectId(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-2 text-[11px] font-bold text-slate-700 dark:text-slate-300 outline-none">
+                <option value="">Pilih proyek...</option>
+                {templateProjects.map(p => <option key={p.id} value={p.id}>{p.nama_proyek}</option>)}
+              </select>
+              <button type="button" onClick={handleDownloadTemplate} disabled={!templateProjectId || isDownloadingTemplate} className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                {isDownloadingTemplate ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />} Download Template
+              </button>
+            </div>
+
+            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+              <p className="text-xs font-bold text-slate-700 dark:text-slate-200">2. Import File yang Sudah Diisi</p>
+              <label className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold cursor-pointer">
+                <Upload className="w-4 h-4" /> Pilih File Excel
+                <input type="file" accept=".xlsx" multiple className="hidden" onChange={handleImportExcel} />
+              </label>
             </div>
           </div>
         </div>
