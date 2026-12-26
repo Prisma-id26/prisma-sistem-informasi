@@ -34,9 +34,9 @@
             </th>
             <!-- TEKS TENGAH -->
             <th colspan="6" class="text-center border-none-left border-none-right border-none-bottom p-10">
-                <div style="font-size: 14px;">PEMERINTAH DAERAH</div>
+                <div style="font-size: 11px;">PEMERINTAH KABUPATEN TABALONG</div>
                 <div style="font-size: 15px; font-weight: bold; margin: 4px 0;">DINAS PEKERJAAN UMUM DAN PENATAAN RUANG</div>
-                <div style="font-size: 9px; font-weight: normal;">Laporan Pengawasan Teknis Lapangan Harian Kontraktor</div>
+                <div style="font-size: 9px; font-weight: normal;">Jl. Ir. P.H.M. Noor No. 13B RT. 04 Pebataan Kec. Murung Pudak</div>
             </th>
             <!-- KOTAK KANAN -->
             <th colspan="4" class="text-center font-bold border-none-bottom" style="font-size: 14px;">
@@ -186,9 +186,9 @@
             </td>
         </tr>
         <tr class="text-center font-bold text-sm">
-            <td colspan="4">DIKETAHUI OLEH<br>KONSULTAN PENGAWAS</td>
-            <td colspan="4">DIPERIKSA OLEH<br>PENGAWAS LAPANGAN (DINAS)</td>
-            <td colspan="4">DIBUAT OLEH<br>KONTRAKTOR PELAKSANA</td>
+            <td colspan="4">DIKETAHUI OLEH<br>PELAKSANA LAPANGAN<br>(KONTRAKTOR)</td>
+            <td colspan="4">DIPERIKSA OLEH<br>PENGAWAS LAPANGAN<br>(KONSULTAN)</td>
+            <td colspan="4">DIBUAT OLEH<br>PENGAWAS LAPANGAN<br>(Dinas PUPR Kab. Tabalong)</td>
         </tr>
         <tr>
             <td colspan="4" style="height: 70px;"></td>
