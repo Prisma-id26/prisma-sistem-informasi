@@ -1,31 +1,11 @@
 import React from 'react';
 import { Building2, MapPin, Calendar, UserCheck, Target, ChevronDown } from 'lucide-react';
 
-// FUNGSI HELPER UNTUK FORMAT TANGGAL
-const formatTanggalIndo = (dateObj) => {
-  if (isNaN(dateObj.getTime())) return '';
-  const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
-  return `${dateObj.getDate().toString().padStart(2, '0')} ${bulan[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
-};
+import { getRentangMinggu } from '../../../utils/jadwalMinggu';
 
-export default function InfoPengawasan({ isEditMode, reportData, editForm, setEditForm, availableWeeks = [] }) {
+export default function InfoPengawasan({ isEditMode, reportData, editForm, setEditForm, availableWeeks = [], schedules }) {
   
-  // LOGIKA HITUNG RENTANG TANGGAL MINGGUAN
-  const getWeekDateRange = (weekNum) => {
-    if (!reportData || !reportData.project || !reportData.project.tanggal_mulai) return '';
-    
-    const startDate = new Date(reportData.project.tanggal_mulai);
-    
-    // Hitung tanggal mulai minggu (Hari ke: (Minggu - 1) * 7)
-    const weekStart = new Date(startDate);
-    weekStart.setDate(startDate.getDate() + ((weekNum - 1) * 7));
-    
-    // Hitung tanggal akhir minggu (+ 6 hari)
-    const weekEnd = new Date(weekStart);
-    weekEnd.setDate(weekStart.getDate() + 6);
-    
-    return `(${formatTanggalIndo(weekStart)} - ${formatTanggalIndo(weekEnd)})`;
-  };
+  const getWeekDateRange = (weekNum) => getRentangMinggu(schedules, weekNum);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
