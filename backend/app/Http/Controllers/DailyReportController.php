@@ -226,7 +226,7 @@ class DailyReportController extends Controller
 
             RabService::clearCache($projectId);
 
-            return response()->json(['status' => 'success', 'message' => 'Laporan Harian Berhasil Disimpan!']);
+            return response()->json(['status' => 'success', 'message' => 'Laporan Harian Berhasil Disimpan!', 'data' => ['id' => $report->id]]);
 
         } catch (Exception $e) {
             DB::rollBack();

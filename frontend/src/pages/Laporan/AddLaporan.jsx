@@ -178,9 +178,11 @@ export default function AddLaporan() {
       fotoLampiran.forEach(file => payload.append('foto[]', file));
       dokumenLampiran.forEach(file => payload.append('lampiran[]', file));
 
-      await api.post(`/projects/${selectedProjectId}/daily-reports`, payload, { headers: { 'Content-Type': 'multipart/form-data' }});
+      const response = await api.post(`/projects/${selectedProjectId}/daily-reports`, payload, { headers: { 'Content-Type': 'multipart/form-data' }});
       setSubmittedSuccess(true);
-      setTimeout(() => navigate('/laporan'), 1500); 
+      // Langsung buka laporan yang baru dibuat; replace agar tombol Back tidak kembali ke form
+      const idBaru = response.data?.data?.id;
+      setTimeout(() => navigate(idBaru ? `/laporan/${idBaru}` : '/laporan', { replace: true }), 800);
     } catch (error) {
       setErrorMsg("Gagal menyimpan laporan. Silakan periksa kembali data Anda.");
       setSubmitting(false);
