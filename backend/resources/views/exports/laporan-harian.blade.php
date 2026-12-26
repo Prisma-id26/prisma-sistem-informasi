@@ -49,7 +49,7 @@
         <!-- ===================================== -->
         <tr>
             <td colspan="2" class="font-bold border-none-right border-none-bottom">KEGIATAN</td>
-            <td colspan="6" class="border-none-left border-none-right border-none-bottom">: {{ $report->project->kategori ?? 'PENYELENGGARAAN INFRASTRUKTUR' }}</td>
+            <td colspan="6" class="border-none-left border-none-right border-none-bottom">: PENYELENGGARA JALAN KABUPATEN/KOTA</td>
             <td colspan="2" class="font-bold border-none-left border-none-right border-none-bottom">Tanggal</td>
             <td colspan="2" class="border-none-left border-none-bottom font-bold">: {{ \Carbon\Carbon::parse($report->tanggal)->translatedFormat('d F Y') }}</td>
         </tr>
@@ -62,14 +62,13 @@
         <tr>
             <td colspan="2" class="font-bold border-none-right border-none-bottom">KONTRAKTOR</td>
             <td colspan="6" class="border-none-left border-none-right border-none-bottom">: {{ $report->project->kontraktor ?? '-' }}</td>
-            <td colspan="2" class="font-bold border-none-left border-none-right border-none-bottom">Kode Kontrak</td>
-            <td colspan="2" class="border-none-left border-none-bottom">: {{ $report->project->kode_kontrak ?? '-' }}</td>
+            <td colspan="2" class="font-bold border-none-left border-none-right border-none-bottom">Lokasi Proyek</td>
+            <td colspan="2" class="border-none-left border-none-bottom">: {{ $report->lokasi ?? '-' }}</td>
         </tr>
         <tr>
             <td colspan="2" class="font-bold border-none-right">KONSULTAN</td>
             <td colspan="6" class="border-none-left border-none-right">: {{ $report->project->konsultan ?? '-' }}</td>
-            <td colspan="2" class="font-bold border-none-left border-none-right">Lokasi Proyek</td>
-            <td colspan="2" class="border-none-left">: {{ $report->lokasi ?? '-' }}</td>
+            <td colspan="4" class="border-none-left"></td>
         </tr>
 
         <!-- ===================================== -->
@@ -81,10 +80,9 @@
         </tr>
         <tr class="text-center font-bold text-sm bg-grey">
             <td colspan="1" style="width: 4%;">NO</td>
-            <td colspan="2" style="width: 24%;">JENIS / URAIAN PEKERJAAN</td>
-            <td colspan="1" style="width: 14%;">LOKASI (STA)</td>
-            <td colspan="1" style="width: 10%;">VOL &amp; SAT</td>
-            <td colspan="1" style="width: 8%;">BOBOT</td>
+            <td colspan="2" style="width: 28%;">JENIS / URAIAN PEKERJAAN</td>
+            <td colspan="1" style="width: 16%;">LOKASI (STA)</td>
+            <td colspan="2" style="width: 12%;">VOL &amp; SAT</td>
 
             <td colspan="1" style="width: 4%;">NO</td>
             <td colspan="3" style="width: 26%;">JENIS / NAMA ALAT MESIN</td>
@@ -112,15 +110,10 @@
                         @endif
                     @endif
                 </td>
-                <td class="text-center font-bold align-top">
+                <td colspan="2" class="text-center font-bold align-top">
                     @if(isset($report->activities[$i]))
                         {{ (float)$report->activities[$i]->volume }}<br>
                         <span class="text-sm" style="font-weight: normal;">{{ $report->activities[$i]->satuan }}</span>
-                    @endif
-                </td>
-                <td class="text-center font-bold align-top">
-                    @if(isset($report->activities[$i]))
-                        {{ (float)$report->activities[$i]->persentase }}%
                     @endif
                 </td>
 
@@ -197,7 +190,7 @@
         </tr>
         <tr class="text-center font-bold">
             <td colspan="4">_________________________</td>
-            <td colspan="4">{{ $report->pengawas ?: '_________________________' }}</td>
+            <td colspan="4">_________________________</td>
             <td colspan="4">_________________________</td>
         </tr>
     </table>
