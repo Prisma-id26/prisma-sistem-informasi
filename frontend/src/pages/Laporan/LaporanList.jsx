@@ -4,7 +4,7 @@ import api from '../../api';
 import { 
   Search, Eye, Plus, FileSpreadsheet, Calendar, MapPin, 
   UserCheck, ListTodo, Users, 
-  Wrench, X, Loader2, AlertTriangle, CheckCircle2, Clock, Filter, Edit3, Trash2, FileBox, Sparkles, ChevronLeft, ChevronRight, ArrowUpDown, Download
+  Wrench, X, Loader2, AlertTriangle, CheckCircle2, Clock, Filter, Edit3, Trash2, FileBox, Sparkles, ChevronLeft, ChevronRight, ArrowUpDown, Download, Upload
 } from 'lucide-react';
 
 let cachedLaporan = null;
@@ -237,6 +237,37 @@ export default function LaporanList() {
     } finally {
       setPdfProgress('');
     }
+  };
+
+  const [importProgress, setImportProgress] = useState('');
+
+  const handleImportExcel = async (e) => {
+    const files = Array.from(e.target.files);
+    e.target.value = ''; // agar file yang sama bisa dipilih lagi
+    if (files.length === 0) return;
+
+    const berhasil = [];
+    const gagal = [];
+    for (let i = 0; i < files.length; i++) {
+      setImportProgress(`${i + 1}/${files.length}`);
+      const formData = new FormData();
+      formData.append('file', files[i]);
+      try {
+        const response = await api.post('/daily-reports/import', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+        berhasil.push(response.data.data.id);
+      } catch (error) {
+        gagal.push(`${files[i].name}: ${error.response?.data?.message || 'Gagal diimpor.'}`);
+      }
+    }
+    setImportProgress('');
+
+    let pesan = `${berhasil.length} laporan berhasil diimpor.`;
+    if (berhasil.length > 0) pesan += '\nUraian pekerjaan belum diisi, lengkapi lewat Edit sebelum diverifikasi.';
+    if (gagal.length > 0) pesan += `\n\nGagal:\n${gagal.join('\n')}`;
+    window.alert(pesan);
+
+    if (files.length === 1 && berhasil.length === 1) navigate(`/laporan/${berhasil[0]}`);
+    else if (berhasil.length > 0) window.location.reload();
   };
 
   const hitungTotal = (arrayData) => {
@@ -488,6 +519,14 @@ export default function LaporanList() {
             {pdfProgress ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4 text-emerald-500" />}
             {pdfProgress ? `Membuat PDF ${pdfProgress}` : 'Download PDF'}
           </button>
+
+          {canCreateData && (
+            <label className={`flex items-center justify-center gap-1.5 px-3.5 py-2.5 md:py-2 bg-white dark:bg-slate-800 hover:bg-sky-50 dark:hover:bg-sky-500/10 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl transition-all shadow-sm whitespace-nowrap ${importProgress || isEditMode ? 'opacity-50 pointer-events-none' : 'cursor-pointer'}`}>
+              {importProgress ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4 text-sky-500" />}
+              {importProgress ? `Mengimpor ${importProgress}` : 'Import Excel'}
+              <input type="file" accept=".xlsx" multiple className="hidden" onChange={handleImportExcel} disabled={importProgress !== '' || isEditMode} />
+            </label>
+          )}
 
           {canCreateData && (
             <div className="flex items-center gap-2 w-full sm:w-auto mt-2 sm:mt-0">

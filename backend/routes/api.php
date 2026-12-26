@@ -81,6 +81,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/daily-reports/{id}', [DailyReportController::class, 'destroy']);
     Route::put('/daily-report-activities/{id}', [DailyReportController::class, 'quickUpdateActivity']);
 
+    Route::post('/daily-reports/import', [\App\Http\Controllers\DailyReportImportController::class, 'store']);
     Route::post('/daily-reports/export/zip', [DailyReportController::class, 'exportPdfZip']);
     Route::get('/daily-reports/{id}/export/pdf', [DailyReportController::class, 'exportPdf']);
     Route::get('/daily-reports/{id}/export/excel', [DailyReportController::class, 'exportExcel']);
