@@ -18,6 +18,7 @@
         .text-sm { font-size: 9px; }
         .align-top { vertical-align: top; }
         .p-10 { padding: 10px; }
+        .label-kegiatan { line-height: 1.35; white-space: normal; word-break: normal; }
     </style>
 </head>
 <body>
@@ -48,26 +49,26 @@
         <!-- INFORMASI PROYEK (GRID 12 KOLOM)      -->
         <!-- ===================================== -->
         <tr>
-            <td colspan="2" class="font-bold border-none-right border-none-bottom">PENYELENGGARAAN JALAN KABUPATEN/KOTA</td>
-            <td colspan="6" class="border-none-left border-none-right border-none-bottom">: {{ $report->project->kategori ?? 'PENYELENGGARAAN INFRASTRUKTUR' }}</td>
+            <td colspan="3" class="font-bold border-none-right border-none-bottom label-kegiatan">PENYELENGGARAAN JALAN<br>KABUPATEN/KOTA</td>
+            <td colspan="5" class="border-none-left border-none-right border-none-bottom">: {{ $report->project->kategori ?? 'PENYELENGGARAAN INFRASTRUKTUR' }}</td>
             <td colspan="2" class="font-bold border-none-left border-none-right border-none-bottom">Tanggal</td>
             <td colspan="2" class="border-none-left border-none-bottom font-bold">: {{ \Carbon\Carbon::parse($report->tanggal)->translatedFormat('d F Y') }}</td>
         </tr>
         <tr>
-            <td colspan="2" class="font-bold border-none-right border-none-bottom">PEKERJAAN</td>
-            <td colspan="6" class="border-none-left border-none-right border-none-bottom">: {{ $report->project->nama_proyek ?? '-' }}</td>
+            <td colspan="3" class="font-bold border-none-right border-none-bottom">PEKERJAAN</td>
+            <td colspan="5" class="border-none-left border-none-right border-none-bottom">: {{ $report->project->nama_proyek ?? '-' }}</td>
             <td colspan="2" class="font-bold border-none-left border-none-right border-none-bottom">Minggu Ke-</td>
             <td colspan="2" class="border-none-left border-none-bottom font-bold">: M-{{ $report->minggu_ke }}</td>
         </tr>
         <tr>
-            <td colspan="2" class="font-bold border-none-right border-none-bottom">KONTRAKTOR</td>
-            <td colspan="6" class="border-none-left border-none-right border-none-bottom">: {{ $report->project->kontraktor ?? '-' }}</td>
+            <td colspan="3" class="font-bold border-none-right border-none-bottom">KONTRAKTOR</td>
+            <td colspan="5" class="border-none-left border-none-right border-none-bottom">: {{ $report->project->kontraktor ?? '-' }}</td>
             <td colspan="2" class="font-bold border-none-left border-none-right border-none-bottom">Lokasi Proyek</td>
             <td colspan="2" class="border-none-left border-none-bottom">: {{ $report->lokasi ?? '-' }}</td>
         </tr>
         <tr>
-            <td colspan="2" class="font-bold border-none-right">KONSULTAN</td>
-            <td colspan="6" class="border-none-left border-none-right">: {{ $report->project->konsultan ?? '-' }}</td>
+            <td colspan="3" class="font-bold border-none-right">KONSULTAN</td>
+            <td colspan="5" class="border-none-left border-none-right">: {{ $report->project->konsultan ?? '-' }}</td>
             <td colspan="4" class="border-none-left"></td>
         </tr>
 
