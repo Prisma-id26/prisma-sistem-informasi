@@ -48,8 +48,8 @@
         <!-- INFORMASI PROYEK (GRID 12 KOLOM)      -->
         <!-- ===================================== -->
         <tr>
-            <td colspan="2" class="font-bold border-none-right border-none-bottom">KEGIATAN</td>
-            <td colspan="6" class="border-none-left border-none-right border-none-bottom">: PENYELENGGARA JALAN KABUPATEN/KOTA</td>
+            <td colspan="2" class="font-bold border-none-right border-none-bottom">PENYELENGGARAAN JALAN KABUPATEN/KOTA</td>
+            <td colspan="6" class="border-none-left border-none-right border-none-bottom">: {{ $report->project->kategori ?? 'PENYELENGGARAAN INFRASTRUKTUR' }}</td>
             <td colspan="2" class="font-bold border-none-left border-none-right border-none-bottom">Tanggal</td>
             <td colspan="2" class="border-none-left border-none-bottom font-bold">: {{ \Carbon\Carbon::parse($report->tanggal)->translatedFormat('d F Y') }}</td>
         </tr>
