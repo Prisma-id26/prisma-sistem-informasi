@@ -544,23 +544,23 @@ export default function LaporanList() {
 
           <button
             type="button"
-            onClick={handleDownloadSemuaPdf}
+            onClick={handleDownloadSemuaPdf} aria-label="Download PDF" title="Download PDF"
             disabled={pdfProgress !== '' || isEditMode || sortedLaporan.length === 0}
-            className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 md:py-2 bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl transition-all shadow-sm whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center justify-center gap-1.5 p-2.5 md:px-3.5 md:py-2 bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl transition-all shadow-sm whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {pdfProgress ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4 text-emerald-500" />}
-            {pdfProgress ? `Membuat PDF ${pdfProgress}` : 'Download PDF'}
+            <span className="hidden sm:inline">{pdfProgress ? `Membuat PDF ${pdfProgress}` : 'Download PDF'}</span>
           </button>
 
           {canCreateData && (
             <button
               type="button"
-              onClick={openImportModal}
+              onClick={openImportModal} aria-label="Import Excel" title="Import Excel"
               disabled={importProgress !== '' || isEditMode}
-              className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 md:py-2 bg-white dark:bg-slate-800 hover:bg-sky-50 dark:hover:bg-sky-500/10 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl transition-all shadow-sm whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center justify-center gap-1.5 p-2.5 md:px-3.5 md:py-2 bg-white dark:bg-slate-800 hover:bg-sky-50 dark:hover:bg-sky-500/10 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl transition-all shadow-sm whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {importProgress ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4 text-sky-500" />}
-              {importProgress ? `Mengimpor ${importProgress}` : 'Import Excel'}
+              <span className="hidden sm:inline">{importProgress ? `Mengimpor ${importProgress}` : 'Import Excel'}</span>
             </button>
           )}
 
