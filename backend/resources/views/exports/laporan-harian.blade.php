@@ -186,9 +186,9 @@
             </td>
         </tr>
         <tr class="text-center font-bold text-sm">
-            <td colspan="4">DIKETAHUI OLEH<br>PELAKSANA LAPANGAN<br>(KONTRAKTOR)</td>
-            <td colspan="4">DIPERIKSA OLEH<br>PENGAWAS LAPANGAN<br>(KONSULTAN)</td>
-            <td colspan="4">DIBUAT OLEH<br>PENGAWAS LAPANGAN<br>(Dinas PUPR Kab. Tabalong)</td>
+            <td colspan="4">PELAKSANA LAPANGAN<br>(KONTRAKTOR)</td>
+            <td colspan="4">PENGAWAS LAPANGAN<br>(KONSULTAN)</td>
+            <td colspan="4">PENGAWAS LAPANGAN<br>(Dinas PUPR Kab. Tabalong)</td>
         </tr>
         <tr>
             <td colspan="4" style="height: 70px;"></td>
